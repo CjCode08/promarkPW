@@ -1,11 +1,239 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Importamos nuestros estilos globales donde configuramos Tailwind v4 y los colores
+import '../styles/global.css';
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Promark - Agencia de Marketing Digital</title>
+    <!-- Fuentes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos personalizados adicionales que complementan Tailwind */
+        body {
+            font-family: 'DM Sans', sans-serif;
+        }
+        .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--color-lily-soft);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .follow-menu summary {
+            list-style: none;
+        }
+        .follow-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Animaciones de entrada */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+
+        /* Animación de red flotante */
+        @keyframes float-vertical {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+        .animate-float-vertical {
+            animation: float-vertical 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-[#170938] text-white antialiased overflow-x-hidden selection:bg-lily-soft selection:text-[#170938]">
+
+    <!-- Hero Section -->
+    <section class="relative w-full h-screen min-h-[900px] flex flex-col items-center justify-between overflow-hidden">
+        
+        <!-- Fondo animado con Shader WebGL -->
+        <div class="absolute inset-0 w-full h-full -z-10">
+            <canvas id="shader-canvas" class="block w-full h-full"></canvas>
+            <script>
+                // Script para inicializar el fondo orgánico en movimiento
+                const canvasElement = document.querySelector('#shader-canvas');
+                if (!(canvasElement instanceof HTMLCanvasElement)) {
+                    throw new Error('No se encontró el canvas del shader.');
+                }
+                const canvas: HTMLCanvasElement = canvasElement;
+                function syncSize() {
+                    const w = canvas.clientWidth || 1280;
+                    const h = canvas.clientHeight || 720;
+                    if (canvas.width !== w || canvas.height !== h) {
+                        canvas.width = w;
+                        canvas.height = h;
+                    }
+                }
+                if (typeof ResizeObserver !== 'undefined') {
+                    new ResizeObserver(syncSize).observe(canvas);
+                }
+                syncSize();
+
+                const gl = (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+                if (gl) {
+                    const webgl = gl;
+                    const vs = `attribute vec2 a_position; varying vec2 v_texCoord; void main() { v_texCoord = a_position * 0.5 + 0.5; gl_Position = vec4(a_position, 0.0, 1.0); }`;
+                    const fs = `precision highp float; uniform float u_time; uniform vec2 u_resolution; varying vec2 v_texCoord; void main() { vec2 uv = v_texCoord; vec2 p = uv * 2.0 - 1.0; p.x *= u_resolution.x / u_resolution.y; float t = u_time * 0.2; float noise = 0.0; for(float i = 1.0; i < 4.0; i++) { p += vec2(sin(t + p.y * i), cos(t + p.x * i)) * 0.2; noise += (1.0 / i) * abs(sin(p.x * p.y + t)); } vec3 color1 = vec3(0.29, 0.24, 0.43); vec3 color2 = vec3(0.42, 0.37, 0.55); vec3 color3 = vec3(0.61, 0.55, 0.73); vec3 finalColor = mix(color1, color2, noise * 0.5); finalColor = mix(finalColor, color3, sin(uv.y * 3.0 + t) * 0.5 + 0.5); float vignette = 1.0 - length(uv - 0.5) * 0.5; gl_FragColor = vec4(finalColor * vignette, 1.0); }`;
+                    
+                    function cs(type: number, src: string) {
+                        const s = webgl.createShader(type);
+                        if (!s) {
+                            throw new Error('No se pudo crear el shader WebGL.');
+                        }
+                        webgl.shaderSource(s, src);
+                        webgl.compileShader(s);
+                        return s;
+                    }
+                    const prog = webgl.createProgram();
+                    webgl.attachShader(prog, cs(webgl.VERTEX_SHADER, vs));
+                    webgl.attachShader(prog, cs(webgl.FRAGMENT_SHADER, fs));
+                    webgl.linkProgram(prog);
+                    webgl.useProgram(prog);
+                    const buf = webgl.createBuffer();
+                    webgl.bindBuffer(webgl.ARRAY_BUFFER, buf);
+                    webgl.bufferData(webgl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), webgl.STATIC_DRAW);
+                    const pos = webgl.getAttribLocation(prog, 'a_position');
+                    webgl.enableVertexAttribArray(pos);
+                    webgl.vertexAttribPointer(pos, 2, webgl.FLOAT, false, 0, 0);
+                    const uTime = webgl.getUniformLocation(prog, 'u_time');
+                    const uRes = webgl.getUniformLocation(prog, 'u_resolution');
+
+                    function render(t: number) {
+                        if (typeof ResizeObserver === 'undefined') syncSize();
+                        webgl.viewport(0, 0, canvas.width, canvas.height);
+                        if (uTime) webgl.uniform1f(uTime, t * 0.001);
+                        if (uRes) webgl.uniform2f(uRes, canvas.width, canvas.height);
+                        webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
+                        requestAnimationFrame(render);
+                    }
+                    render(0);
+                }
+            </script>
+        </div>
+        <div class="absolute inset-0 bg-[#170938]/30 mix-blend-multiply z-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#170938] via-transparent to-transparent z-10"></div>
+
+        <!-- TopNavBar -->
+        <header class="fixed top-0 w-full z-50 bg-[#170938]/40 backdrop-blur-xl border-b border-white/10">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center px-8 md:px-24 py-8 w-full max-w-[1600px] mx-auto">
+                <a class="justify-self-start font-display text-3xl md:text-4xl font-bold tracking-tighter text-white" href="#">promark</a>
+                <nav class="hidden md:flex items-center space-x-10 lg:space-x-12">
+                    <a class="text-sm md:text-base uppercase tracking-widest text-white/80 hover:text-lily-soft transition-all duration-300 nav-link font-medium whitespace-nowrap" href="/planes">Planes de Servicios</a>
+                    <a class="text-sm md:text-base uppercase tracking-widest text-white/80 hover:text-lily-soft transition-all duration-300 nav-link font-medium" href="#catalogo">Catálogo</a>
+                    <a class="text-sm md:text-base uppercase tracking-widest text-white/80 hover:text-lily-soft transition-all duration-300 nav-link font-medium" href="#nosotros">Nosotros</a>
+                </nav>
+                <div class="justify-self-end flex items-center gap-2 md:gap-3">
+                    <details class="follow-menu relative">
+                        <summary class="cursor-pointer px-4 md:px-6 py-3 border border-white/25 text-xs md:text-sm font-bold uppercase tracking-widest text-white/80 hover:border-lily-soft/60 hover:text-lily-soft transition-all duration-300 rounded-full whitespace-nowrap">
+                            Síguenos
+                        </summary>
+                        <div class="absolute right-0 top-full mt-3 min-w-44 p-2 border border-white/15 bg-[#170938]/90 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20">
+                            <a class="block px-4 py-3 text-xs uppercase tracking-widest text-white/75 hover:bg-white/10 hover:text-lily-soft transition-colors rounded-xl" href="#instagram">Instagram</a>
+                            <a class="block px-4 py-3 text-xs uppercase tracking-widest text-white/75 hover:bg-white/10 hover:text-lily-soft transition-colors rounded-xl" href="#behance">Behance</a>
+                        </div>
+                    </details>
+                    <a class="px-5 md:px-7 py-3 border border-lily-soft/60 text-xs md:text-sm font-bold uppercase tracking-widest text-lily-soft hover:bg-lily-soft hover:text-[#170938] transition-all duration-300 rounded-full whitespace-nowrap" href="#contacto">
+                        Contáctanos
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content (Hero Text Gigante) -->
+        <div class="relative w-full max-w-[1600px] mx-auto px-8 md:px-24 flex-grow flex items-center z-20 mt-16">
+            <div class="max-w-5xl space-y-10">
+                <h1 class="font-display text-6xl md:text-8xl lg:text-[110px] font-bold tracking-tighter leading-[1.05] animate-fade-in-up delay-100">
+                    Elevamos tu marca <br/>
+                    con <br/>
+                    <span class="text-lily-soft">estrategia digital</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-white/85 max-w-2xl font-light leading-relaxed animate-fade-in-up delay-200">
+                    Marketing inteligente diseñado para conectar, convertir y liderar.
+                </p>
+                <div class="pt-6 animate-fade-in-up delay-300">
+                    <a class="inline-block px-12 py-6 bg-lily-dark text-white border border-white/15 text-sm md:text-base font-bold uppercase tracking-widest hover:bg-lily-soft hover:text-[#170938] transition-all duration-300 ease-out shadow-2xl shadow-lily-dark/50 rounded-full" href="#">
+                        Trabajemos juntos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Elements (Audio Wave & Indicators) -->
+        <div class="w-full max-w-[1600px] mx-auto px-8 md:px-24 pb-12 z-30 flex items-center space-x-12">
+            <!-- Audio Wave Icon -->
+            <div class="text-lily-soft flex items-end h-8 space-x-1.5">
+                <div class="w-1.5 bg-current h-3 animate-[pulse_1s_ease-in-out_infinite]"></div>
+                <div class="w-1.5 bg-current h-7 animate-[pulse_1.2s_ease-in-out_infinite_0.2s]"></div>
+                <div class="w-1.5 bg-current h-4 animate-[pulse_0.9s_ease-in-out_infinite_0.4s]"></div>
+                <div class="w-1.5 bg-current h-8 animate-[pulse_1.5s_ease-in-out_infinite_0.1s]"></div>
+                <div class="w-1.5 bg-current h-5 animate-[pulse_1.1s_ease-in-out_infinite_0.3s]"></div>
+            </div>
+            <!-- Carousel Indicators -->
+            <div class="flex space-x-4">
+                <div class="w-3 h-3 rounded-full bg-lily-soft"></div>
+                <div class="w-3 h-3 rounded-full border border-lily-soft/50 bg-transparent hover:bg-lily-soft/50 transition-colors cursor-pointer"></div>
+                <div class="w-3 h-3 rounded-full border border-lily-soft/50 bg-transparent hover:bg-lily-soft/50 transition-colors cursor-pointer"></div>
+            </div>
+        </div>
+
+        <!-- WhatsApp flotante -->
+        <a href="#whatsapp" aria-label="Escríbenos por WhatsApp" class="fixed bottom-6 right-6 md:bottom-8 md:right-10 z-50 flex items-center gap-3 px-5 py-4 bg-lily-dark/90 border border-lily-soft/60 text-white hover:bg-lily-soft hover:text-[#170938] transition-all duration-300 rounded-full shadow-2xl shadow-lily-dark/40">
+            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.52 0 .18 5.34.18 11.9c0 2.1.55 4.15 1.6 5.96L.08 24l6.28-1.65a11.9 11.9 0 0 0 5.72 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.16-3.47-8.43ZM12.09 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.23-.37a9.88 9.88 0 0 1-1.52-5.28C2.19 6.45 6.63 2 12.09 2a9.87 9.87 0 0 1 7.02 2.91 9.87 9.87 0 0 1 2.89 7.03c0 5.46-4.45 9.86-9.91 9.86Zm5.42-7.39c-.3-.15-1.78-.88-2.05-.98-.27-.1-.47-.15-.67.15-.2.3-.77.98-.94 1.18-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.74-1.64-2.04-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.5s1.07 2.9 1.22 3.1c.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.78-.73 2.03-1.43.25-.7.25-1.3.17-1.43-.07-.13-.27-.2-.57-.35Z"/>
+            </svg>
+            <span class="text-xs md:text-sm font-bold uppercase tracking-widest">WhatsApp</span>
+        </a>
+
+        <!-- SideNavBar (Redes sociales, reemplazada por el menú Síguenos) -->
+        <div class="hidden">
+            <a href="#instagram" aria-label="Instagram" class="group flex flex-col items-center space-y-3 text-white/50 hover:text-lily-soft transition-all duration-300 animate-float-vertical">
+                <svg class="w-5 h-5 fill-current transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                <span class="text-xs uppercase tracking-widest font-medium">Instagram</span>
+            </a>
+            <a href="#whatsapp" aria-label="WhatsApp" class="group flex flex-col items-center space-y-3 text-white/50 hover:text-lily-soft transition-all duration-300">
+                <svg class="w-5 h-5 fill-current transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.52 0 .18 5.34.18 11.9c0 2.1.55 4.15 1.6 5.96L.08 24l6.28-1.65a11.9 11.9 0 0 0 5.72 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.16-3.47-8.43ZM12.09 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.23-.37a9.88 9.88 0 0 1-1.52-5.28C2.19 6.45 6.63 2 12.09 2a9.87 9.87 0 0 1 7.02 2.91 9.87 9.87 0 0 1 2.89 7.03c0 5.46-4.45 9.86-9.91 9.86Zm5.42-7.39c-.3-.15-1.78-.88-2.05-.98-.27-.1-.47-.15-.67.15-.2.3-.77.98-.94 1.18-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.74-1.64-2.04-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.5s1.07 2.9 1.22 3.1c.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.78-.73 2.03-1.43.25-.7.25-1.3.17-1.43-.07-.13-.27-.2-.57-.35Z"/>
+                </svg>
+                <span class="text-xs uppercase tracking-widest font-medium">WhatsApp</span>
+            </a>
+        </div>
+
+    </section>
+
+</body>
+</html>
