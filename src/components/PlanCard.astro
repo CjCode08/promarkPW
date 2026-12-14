@@ -1,0 +1,166 @@
+---
+import GradientButton from './GradientButton.astro';
+
+interface Props {
+    eyebrow: string;
+    title: string;
+    description: string;
+    features: string[];
+    featured?: boolean;
+    badge?: string;
+    delay?: 1 | 2 | 3;
+}
+
+const {
+    eyebrow,
+    title,
+    description,
+    features,
+    featured = false,
+    badge,
+    delay = 1,
+} = Astro.props;
+---
+
+<article class:list={[
+    'plan-card',
+    'reveal',
+    `reveal-delay-${delay}`,
+    featured && 'plan-card-featured',
+]}>
+    <div class="flex items-center justify-between gap-3">
+        <p class:list={[
+            'text-sm font-bold uppercase tracking-[0.2em]',
+            featured ? 'text-purple' : 'text-white/55',
+        ]}>
+            {eyebrow}
+        </p>
+        {badge && (
+            <span class="rounded-full border border-cyan/40 bg-cyan/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-cyan">
+                {badge}
+            </span>
+        )}
+    </div>
+
+    <h2 class="mt-5 font-display text-4xl font-semibold tracking-tight">{title}</h2>
+    <p class:list={[
+        'mt-4 min-h-16 leading-relaxed',
+        featured ? 'text-white/70' : 'text-white/65',
+    ]}>
+        {description}
+    </p>
+
+    <div class:list={['my-8 h-px', featured ? 'bg-white/15' : 'bg-white/10']}></div>
+
+    <ul class:list={[
+        'space-y-4 text-sm',
+        featured ? 'text-white/80' : 'text-white/75',
+    ]}>
+        {features.map((feature) => <li>{feature}</li>)}
+    </ul>
+
+    <GradientButton
+        href="/#contacto"
+        class:list={[
+            'mt-10 rounded-full px-6 py-4 text-center text-xs font-bold uppercase tracking-widest transition-all duration-300',
+            featured
+                ? 'bg-cyan text-midnight hover:bg-white'
+                : 'border border-white/25 text-white/80 hover:border-cyan hover:text-cyan',
+        ]}
+    >
+        Consultar plan
+    </GradientButton>
+</article>
+
+<style>
+    .plan-card {
+        display: flex;
+        flex-direction: column;
+        padding: 2.25rem;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 2rem;
+        background:
+            linear-gradient(145deg in oklab, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
+        box-shadow:
+            0 24px 70px rgba(23, 9, 56, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(22px) saturate(135%);
+        -webkit-backdrop-filter: blur(22px) saturate(135%);
+        transition:
+            translate 220ms ease,
+            scale 220ms ease,
+            border-color 220ms ease,
+            box-shadow 220ms ease,
+            background 220ms ease;
+    }
+
+    .plan-card-featured {
+        border-color: rgba(118, 246, 245, 0.5);
+        background:
+            linear-gradient(145deg in oklab,
+                rgba(181, 65, 250, 0.28),
+                rgba(35, 29, 85, 0.58));
+        box-shadow:
+            0 28px 80px rgba(23, 9, 56, 0.32),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    @media (hover: hover) {
+        .plan-card:hover {
+            translate: 0 -6px;
+            scale: 1.01;
+            border-color: rgba(118, 246, 245, 0.48);
+            box-shadow:
+                0 32px 86px rgba(23, 9, 56, 0.36),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .plan-card-featured:hover {
+            border-color: rgba(118, 246, 245, 0.78);
+            box-shadow:
+                0 36px 92px rgba(23, 9, 56, 0.42),
+                0 0 32px rgba(181, 65, 250, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+    }
+
+    .plan-card:active {
+        translate: 0 -1px;
+        scale: 0.985;
+        box-shadow:
+            0 12px 32px rgba(23, 9, 56, 0.3),
+            inset 0 2px 8px rgba(23, 9, 56, 0.18);
+        transition-duration: 100ms;
+    }
+
+    .plan-card:focus-within {
+        border-color: rgba(118, 246, 245, 0.7);
+        box-shadow:
+            0 0 0 2px rgba(118, 246, 245, 0.18),
+            0 28px 76px rgba(23, 9, 56, 0.32);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .plan-card {
+            transition: none;
+        }
+
+        .plan-card:hover,
+        .plan-card:active {
+            translate: none;
+            scale: 1;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .plan-card {
+            padding: 1.75rem;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .plan-card-featured {
+            transform: translateY(-1rem);
+        }
+    }
+</style>

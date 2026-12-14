@@ -1,9 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-lily-dark: #4B3F6E;
-  --color-lily-DEFAULT: #6C5F8D;
-  --color-lily-light: #9C8CB9;
-  --color-lily-soft: #BA96C1;
-  --color-lily-gray: #DCD7D5;
+  --color-indigo: #231d55;
+  --color-midnight: #170938;
+  --color-purple: #b541fa;
+  --color-cyan: #76f6f5;
+}
+
+body {
+  background:
+    linear-gradient(
+      135deg in oklab,
+      var(--color-midnight) 0%,
+      var(--color-indigo) 24%,
+      var(--color-purple) 62%,
+      var(--color-cyan) 100%
+    ),
+    var(--color-midnight);
+  background-attachment: fixed;
 }
