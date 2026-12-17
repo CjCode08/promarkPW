@@ -47,6 +47,7 @@ const plans = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Planes de servicios de Promark para impulsar tu marca." />
+    <link rel="icon" type="image/svg+xml" href="/images/camaraLogoPromark.svg" />
     <title>Planes de Servicios | Promark</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -66,7 +67,13 @@ const plans = [
             background-attachment: fixed;
         }
         .font-display { font-family: 'Outfit', sans-serif; }
-        .nav-link { position: relative; }
+        @media (max-width: 1399px) {
+            .plan-title-accent { color: #d58aff; }
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
         .nav-link::after {
             content: '';
             position: absolute;
@@ -74,10 +81,129 @@ const plans = [
             left: 0;
             width: 0;
             height: 1px;
-            background-color: var(--color-cyan);
+            background: linear-gradient(90deg in oklab, var(--color-purple), var(--color-cyan));
             transition: width 0.3s ease;
         }
-        .nav-link:hover::after { width: 100%; }
+        .site-nav { position: relative; }
+        .nav-menu {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .nav-menu li { list-style: none; }
+        .nav-menu a { display: block; }
+        .mobile-nav-action { display: none; }
+        .nav-toggle {
+            display: none;
+            width: 48px;
+            height: 48px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 9999px;
+            background: rgba(23, 9, 56, 0.55);
+            anchor-name: --nav-menu-toggle;
+        }
+        .nav-toggle:focus-visible {
+            outline: 2px solid var(--color-cyan);
+            outline-offset: 3px;
+        }
+        .nav-toggle-icon { display: grid; gap: 5px; }
+        .nav-toggle-line {
+            width: 22px;
+            height: 2px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg in oklab, var(--color-purple), var(--color-cyan));
+        }
+        .nav-menu[popover] {
+            position: fixed;
+            inset: auto;
+            inset-block-start: 4.75rem;
+            inset-block-start: anchor(--nav-menu-toggle bottom);
+            inset-inline-end: 1rem;
+            inline-size: min(80dvw, 24rem);
+            max-inline-size: calc(100dvw - 2rem);
+            max-block-size: calc(100dvh - 6rem);
+            margin-block-start: 0.5rem;
+            overflow: auto;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 1.25rem;
+            padding: 0.5rem;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.025) 55%, rgba(181, 65, 250, 0.08)),
+                rgba(23, 9, 56, 0.78);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.32),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+            backdrop-filter: blur(24px) saturate(150%);
+        }
+        .nav-menu[popover]:popover-open { display: grid; }
+        .nav-menu a {
+            padding: 0.9rem 1rem;
+            border-radius: 0.75rem;
+            color: transparent;
+            background-image: linear-gradient(90deg in oklab, var(--color-purple), var(--color-cyan));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .nav-menu a:hover,
+        .nav-menu a:focus-visible { background-color: rgba(255, 255, 255, 0.08); }
+        .nav-menu a:focus-visible {
+            outline: 2px solid var(--color-cyan);
+            outline-offset: 2px;
+        }
+        @media (max-width: 1399px) {
+            .site-nav {
+                grid-column: 3;
+                justify-self: end;
+            }
+            .nav-toggle { display: inline-flex; }
+            .nav-menu[popover] { display: none; }
+            .mobile-nav-action { display: list-item; }
+            .desktop-nav-actions { display: none; }
+        }
+        @media (min-width: 1400px) {
+            .nav-menu {
+                position: static;
+                display: flex;
+                align-items: center;
+                gap: 2rem;
+                border: 0;
+                padding: 0;
+                background: transparent;
+                box-shadow: none;
+                overflow: visible;
+            }
+            .nav-menu a {
+                padding: 0;
+                border-radius: 0;
+                color: rgba(255, 255, 255, 0.8);
+                background-image: none;
+                background-clip: border-box;
+                -webkit-background-clip: border-box;
+                -webkit-text-fill-color: currentColor;
+                font-weight: 500;
+                letter-spacing: 0.12em;
+            }
+            .nav-menu a:hover,
+            .nav-menu a:focus-visible { background-color: transparent; }
+            .nav-menu .nav-link:hover,
+            .nav-menu .nav-link:focus-visible {
+                color: transparent;
+                background-image: linear-gradient(90deg in oklab, var(--color-purple), var(--color-cyan));
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .nav-menu .nav-link:hover::after,
+            .nav-menu .nav-link:focus-visible::after { width: 100%; }
+            .mobile-nav-action { display: none; }
+        }
         .follow-menu summary { list-style: none; }
         .follow-menu summary::-webkit-details-marker { display: none; }
         @keyframes reveal {
@@ -94,13 +220,27 @@ const plans = [
 <body class="min-h-screen overflow-x-hidden bg-midnight text-white antialiased selection:bg-cyan selection:text-midnight">
     <header class="fixed top-0 z-50 w-full border-b border-white/10 bg-midnight/70 backdrop-blur-xl">
         <div class="grid grid-cols-[1fr_auto_1fr] items-center px-6 py-5 md:px-16 md:py-7">
-            <a class="justify-self-start font-display text-3xl font-bold tracking-tighter text-white md:text-4xl" href="/">promark</a>
-            <nav class="hidden items-center space-x-8 md:flex lg:space-x-10">
-                <a class="nav-link whitespace-nowrap text-sm font-medium uppercase tracking-widest text-white/80 transition-all duration-300 hover:text-cyan" href="/planes">Planes de Servicios</a>
-                <a class="nav-link text-sm font-medium uppercase tracking-widest text-white/80 transition-all duration-300 hover:text-cyan" href="/#catalogo">Catálogo</a>
-                <a class="nav-link text-sm font-medium uppercase tracking-widest text-white/80 transition-all duration-300 hover:text-cyan" href="/#nosotros">Nosotros</a>
+            <a class="justify-self-start" href="/" aria-label="Promark - Inicio">
+                <img class="h-12 w-auto md:h-14" src="/images/logoPromark.svg" width="220" height="64" alt="" />
+            </a>
+            <nav class="site-nav justify-self-center" aria-label="Navegación principal">
+                <button class="nav-toggle" type="button" popovertarget="primary-navigation" popovertargetaction="toggle" aria-controls="primary-navigation" aria-label="Abrir menú de navegación">
+                    <span class="nav-toggle-icon" aria-hidden="true">
+                        <span class="nav-toggle-line"></span>
+                        <span class="nav-toggle-line"></span>
+                        <span class="nav-toggle-line"></span>
+                    </span>
+                </button>
+                <ul id="primary-navigation" class="nav-menu" popover="auto">
+                    <li><a class="nav-link whitespace-nowrap text-sm uppercase tracking-widest" href="/planes">Planes de Servicios</a></li>
+                    <li><a class="nav-link text-sm uppercase tracking-widest" href="/#catalogo">Catálogo</a></li>
+                    <li><a class="nav-link text-sm uppercase tracking-widest" href="/#nosotros">Nosotros</a></li>
+                    <li class="mobile-nav-action"><a href="/#instagram">Instagram</a></li>
+                    <li class="mobile-nav-action"><a href="/#behance">Behance</a></li>
+                    <li class="mobile-nav-action"><a href="/#contacto">Contáctanos</a></li>
+                </ul>
             </nav>
-            <div class="flex items-center justify-self-end gap-2 md:gap-3">
+            <div class="desktop-nav-actions flex items-center justify-self-end gap-2 md:gap-3">
                 <details class="follow-menu relative">
                     <summary class="cursor-pointer whitespace-nowrap rounded-full border border-white/25 px-4 py-3 text-xs font-bold uppercase tracking-widest text-white/80 transition-all duration-300 hover:border-cyan/60 hover:text-cyan md:px-6 md:text-sm">Síguenos</summary>
                     <div class="absolute right-0 top-full mt-3 min-w-44 rounded-2xl border border-white/15 bg-midnight/95 p-2 shadow-2xl shadow-black/20 backdrop-blur-xl">
@@ -112,11 +252,34 @@ const plans = [
             </div>
         </div>
     </header>
+    <script>
+        const primaryNavigation = document.querySelector<HTMLUListElement>('#primary-navigation');
+        if (!primaryNavigation) {
+            throw new Error('No se encontró la navegación principal.');
+        }
+
+        const desktopNavigation = window.matchMedia('(min-width: 1400px)');
+        function syncNavigationLayout() {
+            if (desktopNavigation.matches) {
+                primaryNavigation.removeAttribute('popover');
+            } else {
+                primaryNavigation.setAttribute('popover', 'auto');
+            }
+        }
+
+        primaryNavigation.addEventListener('click', (event) => {
+            if (event.target instanceof HTMLAnchorElement && !desktopNavigation.matches) {
+                primaryNavigation.hidePopover();
+            }
+        });
+        syncNavigationLayout();
+        desktopNavigation.addEventListener('change', syncNavigationLayout);
+    </script>
 
     <main class="mx-auto max-w-[1500px] px-6 pb-24 pt-40 md:px-16 md:pt-48">
         <section class="max-w-4xl reveal">
             <p class="mb-5 text-sm font-bold uppercase tracking-[0.28em] text-purple">Servicios a tu medida</p>
-            <h1 class="font-display text-6xl font-bold leading-[0.98] tracking-tighter md:text-8xl">Elige el impulso<br /><span class="text-purple">para tu marca.</span></h1>
+            <h1 class="font-display text-6xl font-bold leading-[0.98] tracking-tighter md:text-8xl">Elige el impulso<br /><span class="plan-title-accent text-purple">para tu marca.</span></h1>
             <p class="mt-8 max-w-2xl text-lg leading-relaxed text-white/70 md:text-xl">Una base flexible para construir una estrategia digital clara, atractiva y lista para crecer contigo.</p>
         </section>
 
